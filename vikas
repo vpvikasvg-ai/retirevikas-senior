@@ -1,0 +1,61 @@
+import streamlit as st
+import numpy as np
+from datetime import datetime
+
+st.set_page_config(page_title="RetireVikas Senior", page_icon="🧓", layout="centered")
+
+st.title("🧓 RetireVikas Senior")
+st.markdown("*Retirement Pension Planner for Age 60+ in India*")
+st.caption("40% Fixed Secure + 60% Growth | Simple & Safe Planning")
+
+# Sidebar inputs - large and senior friendly
+st.sidebar.header("📋 Your Details")
+current_age = st.sidebar.slider("Your Current Age", 60, 85, 68, help="Most users are 60-75")
+corpus = st.sidebar.number_input("Total Retirement Corpus (₹)", min_value=5_00_000, value=1_00_00_000, step=1_00_000, format="%d")
+monthly_needed = st.sidebar.number_input("Desired Monthly Pension (₹)", min_value=10_000, value=60_000, step=5_000, format="%d")
+life_expectancy = st.sidebar.slider("Plan Till Age (Life Expectancy)", current_age + 10, 95, 88)
+
+# Updated rates (May 2026)
+scss_rate = 0.082   # SCSS current rate
+growth_rate = 0.09  # Conservative long-term for growth bucket
+
+if st.button("🔍 Calculate My Safe Pension Plan", type="primary"):
+    years = life_expectancy - current_age
+    
+    fixed_portion = 0.4 * corpus
+    growth_portion = 0.6 * corpus
+    
+    # Fixed Secure (SCSS / PMVVY style)
+    monthly_fixed = (fixed_portion * scss_rate) / 12
+    
+    # Growth bucket projection
+    future_growth = growth_portion * (1 + growth_rate) ** years
+    annual_from_growth = future_growth * 0.045   # Conservative 4.5% withdrawal
+    monthly_from_growth = annual_from_growth / 12
+    
+    total_monthly = monthly_fixed + monthly_from_growth
+    shortfall = max(0, monthly_needed - total_monthly)
+    
+    # Results
+    st.success(f"*Estimated Monthly Pension: ₹{total_monthly:,.0f}*")
+    
+    col1, col2 = st.columns(2)
+    with col1:
+        st.metric("40% Fixed Secure (SCSS)", f"₹{fixed_portion:,.0f}", f"₹{monthly_fixed:,.0f}/month stable")
+    with col2:
+        st.metric("60% Growth Bucket", f"₹{growth_portion:,.0f}", f"\~₹{monthly_from_growth:,.0f}/month + growth")
+    
+    if shortfall > 0:
+        st.warning(f"⚠️ Shortfall of ₹{shortfall:,.0f}/month. You may need to increase corpus or lower expectations slightly.")
+    else:
+        st.balloons()
+        st.success("✅ Excellent! Your corpus appears sufficient with safety margin for inflation and longevity.")
+    
+    st.subheader("Recommendations for 60+")
+    st.write("• Put *40%* in *Senior Citizens Savings Scheme (SCSS)* @ 8.2% for stable quarterly income")
+    st.write("• Put *60%* in *NPS* or conservative hybrid funds with SWP for growth")
+    st.write("• Keep 1–2 years expenses in savings/FD for emergencies")
+    st.write("• Consider separate medical insurance / healthcare buffer")
+
+st.divider()
+st.caption("*Disclaimer*: This is an educational estimation tool only (SCSS rate 8.2% as of Apr-Jun 2026). Not financial advice. Rates can change. Please consult a SEBI-registered advisor or your bank before investing.")
